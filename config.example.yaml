@@ -1,0 +1,110 @@
+# Ollama Smart Router configuration
+
+# Ollama server base URL.
+# For WSL talking to Windows Ollama, use your Windows vEthernet WSL IP, for example:
+# ollama_base_url: "http://172.29.112.1:11434"
+#
+# For native Linux/macOS:
+# ollama_base_url: "http://localhost:11434"
+ollama_base_url: "http://172.29.112.1:11434"
+
+# Optional API keys for OpenAI-compatible clients.
+# If this list is empty, the router is unauthenticated. You can also set
+# OLLAMA_SMART_ROUTER_API_KEY or OLLAMA_SMART_ROUTER_API_KEYS in the environment.
+api_keys: []
+
+# Keep prompt text out of logs by default. Set true only while debugging locally.
+log_prompt_text: false
+
+# Keep health endpoints minimal by default. Set true for local diagnostics.
+expose_health_details: false
+
+# /health/ready checks that configured models are present in Ollama.
+readiness_check_models: true
+
+# If true, router asks Ollama to unload the previous model when switching.
+unload_previous_model: true
+
+# Sends keep_alive=0 to Ollama requests so the selected model unloads after request completion.
+# This helps low-VRAM GPUs but increases model reload time.
+request_keep_alive: "0"
+
+# Upstream Ollama timeout settings, in seconds.
+ollama_timeout_connect: 10
+ollama_timeout_read: 300
+ollama_timeout_write: 10
+ollama_timeout_pool: 10
+
+# Wait briefly before unloading a previous model. This lets fast follow-up
+# requests reuse the same model and avoids unloading active streams.
+unload_cooldown_seconds: 2
+unload_request_timeout: 10
+
+# Routing considers the latest user message plus recent context.
+routing_context_messages: 6
+routing_score_threshold: 1
+
+models:
+  general: "hermes3:8b"
+  code: "qwen2.5-coder:7b"
+  rag: "gemma4:e2b"
+
+routing:
+  code_keywords:
+    - python
+    - bash
+    - powershell
+    - script
+    - code
+    - docker
+    - linux
+    - rhel
+    - ubuntu
+    - error
+    - traceback
+    - command
+    - terminal
+    - install
+    - configure
+    - debug
+    - fix
+    - permission
+    - service
+    - systemctl
+    - chmod
+    - chown
+    - nvidia-smi
+    - ollama
+    - yaml
+    - json
+    - write a
+    - create a
+
+  # Optional weighted signals override or add to the built-in route weights.
+  # Stronger, more specific terms should get higher values.
+  code_weights:
+    traceback: 3
+    "write a script": 4
+
+  rag_keywords:
+    - summarize
+    - document
+    - pdf
+    - rag
+    - white paper
+    - whitepaper
+    - analyze
+    - review
+    - technical analysis
+    - compare
+    - extract
+    - policy
+    - manual
+    - requirements
+    - report
+    - uploaded file
+    - knowledge base
+
+  rag_weights:
+    pdf: 4
+    "uploaded file": 4
